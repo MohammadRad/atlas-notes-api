@@ -1,62 +1,66 @@
 # Atlas Notes API
 
-Atlas Notes API is a **RESTful backend service** for managing personal notes and tags.  
-It is built with **FastAPI** and **SQLAlchemy**, focusing on clean architecture, authentication, and practical features like search, filtering, and pagination.
+A portfolio REST API for personal notes and tags built with FastAPI and SQLAlchemy.
+It focuses on clean code, tests, and practical features you'd expect in a junior–mid backend role:
+auth, pagination, filtering, and a few thoughtful details.
 
----
+## Why this exists
+This example explores:
+- Account system with JWT, password hashing, and simple permissions
+- CRUD for a real entity (notes) with tags, search, and pagination
+- Example integration tests and a CI workflow
+- Docker setup for local development
 
-## 🚀 Features
-- **User Authentication**
-  - Register and login with JWT (access & refresh tokens)
-  - Password hashing with bcrypt
-- **Notes Management**
-  - Create, read, update, and soft-delete notes
-  - Ownership: each user only sees their own notes
-- **Tags**
-  - Add tags to notes
-  - Filter notes by tags
-- **Search & Pagination**
-  - Search notes by title or content
-  - Limit & offset pagination for lists
-- **Interactive API Docs**
-  - Swagger UI available at `/docs`
-
----
-
-## 🛠 Tech Stack
-- **Python 3.11**
-- **FastAPI** – REST API framework
-- **SQLAlchemy 2.0** – ORM
-- **Alembic** – Database migrations
-- **PostgreSQL** (or SQLite for local development)
-- **Pytest** – Testing framework
-- **Docker & Docker Compose**
-- **GitHub Actions** – Continuous Integration (CI)
-- **Pre-commit hooks** – black, isort, flake8
-
----
-
-## ⚙️ Getting Started
-
-### Local Setup
+## Quick start
 ```bash
-# 1. Clone the repository
-git clone https://github.com/MohammadRad/atlas-notes-api.git
-cd atlas-notes-api
-
-# 2. Create & activate a virtual environment
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-
-# 3. Install dependencies
-pip install -U pip
-pip install -r requirements.txt
-
-# 4. Configure environment
+python -m venv .venv && source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -U pip && pip install -r requirements.txt
 cp .env.example .env
-
-# 5. Run migrations
 alembic upgrade head
-
-# 6. Start the server
 uvicorn app.main:app --reload
+```
+
+### With Docker
+```bash
+cp .env.example .env
+docker compose up --build
+```
+API: http://localhost:8000 (Swagger at `/docs`).
+
+## API highlights
+- `POST /api/v1/auth/register`, `POST /api/v1/auth/login`
+- `GET /api/v1/users/me`
+- `POST /api/v1/notes` create a note (title, content, tags[])
+- `GET /api/v1/notes?search=&tag=&limit=10&offset=0` list with filters
+- `PATCH /api/v1/notes/{id}` update title/content/tags
+- `DELETE /api/v1/notes/{id}` soft-delete (kept for audit), `GET /api/v1/notes/{id}`
+
+## Tests & lint
+```bash
+pytest -q
+pre-commit install
+pre-commit run --all-files
+```
+
+## Project structure
+```
+app/
+  api/v1/endpoints/   # auth, users, notes
+  core/               # config, logging
+  db/                 # session
+  models/             # user, note, note_tag
+  schemas/            # pydantic models
+  services/           # domain services (notes.py)
+  main.py
+alembic/              # migrations
+```
+
+## Possible next steps
+- Shareable notes (permissions per note)
+- Async SQLAlchemy engine
+- Rate limiting and request ID
+- OpenAPI examples + JSON:API-like pagination
+
+## Development status
+
+Source files are now available directly in the repository; the original ZIP is retained for reference. This is a local-development portfolio project, not a production-ready service. Replace the example JWT secret and configure the database before running. The integration suite, token separation, request validation, and deployment configuration require additional verification before deployment.
